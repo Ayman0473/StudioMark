@@ -3,14 +3,9 @@ import {
   Sparkles,
   Wand2,
   Image as ImageIcon,
-  ArrowRight,
   Download,
   Loader2,
-  RotateCcw,
-  Plus,
-  Check,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import { GeneratedAiImage, MockupProduct, PlacementConfig } from '../types/mockup';
 import { exportHighResolution } from '../utils/canvasRenderer';
@@ -53,7 +48,6 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
     'Place on a rustic weathered wooden table in an artisanal specialty coffee roastery',
   ];
 
-  // Capture current canvas composite as source for edit
   const captureCurrentCanvasForEdit = async () => {
     try {
       const { dataUrl } = await exportHighResolution(
@@ -152,18 +146,19 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#090b0e] overflow-y-auto p-6 md:p-8">
+    <div className="flex-1 flex flex-col h-full glass-panel rounded-2xl overflow-y-auto p-5 sm:p-7">
       <div className="max-w-6xl mx-auto w-full space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800/60 font-semibold">
-                gemini-nano-banana-2.1
-              </span>
+            <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="text-xl font-bold text-white font-display">
                 AI Scene &amp; Mockup Studio
               </h2>
+              <span className="text-xs text-slate-500" aria-hidden="true">·</span>
+              <span className="text-xs font-mono text-blue-300">
+                gemini-nano-banana-2.1
+              </span>
             </div>
             <p className="text-xs text-slate-400 mt-1">
               Create product environments from scratch or edit existing mockups using text instructions
@@ -171,16 +166,16 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
           </div>
 
           {/* Sub-tabs: Create vs Edit */}
-          <div className="flex items-center p-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-medium">
+          <div className="flex items-center p-1 glass-segmented rounded-xl text-xs font-medium self-start sm:self-auto">
             <button
               onClick={() => {
                 setActiveSubTab('create');
                 setErrorMessage(null);
               }}
-              className={`px-4 py-1.5 rounded-md transition-colors ${
+              className={`px-4 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
                 activeSubTab === 'create'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-blue-500 text-white shadow-[0_2px_10px_rgba(59,130,246,0.45)]'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               Create New Scene
@@ -193,10 +188,10 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                   captureCurrentCanvasForEdit();
                 }
               }}
-              className={`px-4 py-1.5 rounded-md transition-colors ${
+              className={`px-4 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
                 activeSubTab === 'edit'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-blue-500 text-white shadow-[0_2px_10px_rgba(59,130,246,0.45)]'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               Edit Mockup / Image
@@ -207,24 +202,24 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
         {/* Main Interface Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Prompt & Config Column (5 cols) */}
-          <div className="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div className="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
             {activeSubTab === 'edit' && (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-slate-200 tracking-wide">
                     Source Image to Edit
                   </label>
                   <button
                     onClick={captureCurrentCanvasForEdit}
-                    className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                    className="text-xs text-blue-300 hover:text-blue-200 transition-colors font-medium"
                   >
                     Use Live Mockup Preview
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3 p-2 bg-slate-950 rounded-xl border border-slate-800">
+                <div className="flex items-center gap-3 p-2.5 glass-input rounded-xl">
                   {selectedSourceImage ? (
-                    <div className="w-16 h-16 rounded-lg bg-slate-900 border border-slate-700 overflow-hidden shrink-0">
+                    <div className="w-16 h-16 rounded-lg bg-[#080b12] border border-white/[0.1] overflow-hidden shrink-0">
                       <img
                         src={selectedSourceImage}
                         alt="Source"
@@ -233,15 +228,15 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="w-16 h-16 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 shrink-0">
+                    <div className="w-16 h-16 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-500 shrink-0">
                       <ImageIcon className="w-6 h-6" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0 text-xs">
-                    <p className="text-slate-200 font-medium truncate">
+                    <p className="text-slate-100 font-medium truncate">
                       {selectedSourceImage ? 'Current Mockup Composition' : 'No source image chosen'}
                     </p>
-                    <p className="text-slate-500 mt-0.5">
+                    <p className="text-slate-400 mt-0.5">
                       Instructions will transform this base image
                     </p>
                   </div>
@@ -251,9 +246,9 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
 
             {/* Prompt Textarea */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-200 tracking-wide flex items-center justify-between">
                 <span>Text Prompt</span>
-                <span className="text-[11px] text-slate-500 font-normal">Natural language</span>
+                <span className="text-[11px] text-slate-400 font-normal">Natural language</span>
               </label>
               <textarea
                 value={prompt}
@@ -264,20 +259,20 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                     : 'e.g. Add cinematic evening window shadows and warm lighting reflections on the ceramic mug...'
                 }
                 rows={4}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors resize-none"
+                className="w-full glass-input rounded-xl p-3 text-sm text-slate-100 placeholder:text-slate-500 resize-none"
               />
             </div>
 
-            {/* Prompt Inspiration Chips */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] text-slate-400 font-medium">Prompt ideas:</span>
-              <div className="flex flex-col gap-1.5">
+            {/* Prompt Inspiration */}
+            <div className="space-y-2">
+              <span className="text-xs text-slate-400 font-medium block">Prompt ideas</span>
+              <div className="flex flex-col gap-2">
                 {(activeSubTab === 'create' ? sampleCreatePrompts : sampleEditPrompts).map(
                   (sample, i) => (
                     <button
                       key={i}
                       onClick={() => setPrompt(sample)}
-                      className="text-left text-xs text-slate-400 hover:text-slate-200 bg-slate-950/60 hover:bg-slate-950 border border-slate-800/80 rounded-lg p-2 transition-colors line-clamp-2"
+                      className="text-left text-xs text-slate-300 hover:text-white glass-card glass-card-hover rounded-xl p-2.5 line-clamp-2"
                     >
                       &ldquo;{sample}&rdquo;
                     </button>
@@ -288,7 +283,7 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
 
             {/* Aspect Ratio */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-slate-200 tracking-wide block">
                 Aspect Ratio
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -296,10 +291,10 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                   <button
                     key={ratio}
                     onClick={() => setAspectRatio(ratio)}
-                    className={`py-2 rounded-lg text-xs font-mono font-medium border transition-colors ${
+                    className={`py-2 rounded-xl text-xs font-mono font-medium transition-all ${
                       aspectRatio === ratio
-                        ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                        ? 'glass-active text-white'
+                        : 'glass-card glass-card-hover text-slate-300'
                     }`}
                   >
                     {ratio}
@@ -310,11 +305,11 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
 
             {/* Error Message */}
             {errorMessage && (
-              <div className="p-3 bg-rose-950/40 border border-rose-800/60 rounded-xl flex items-start gap-2.5 text-xs text-rose-300">
+              <div className="p-3.5 bg-rose-500/15 border border-rose-400/35 rounded-xl flex items-start gap-2.5 text-xs text-rose-200 backdrop-blur-md">
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p className="font-semibold">Generation Error</p>
-                  <p className="text-rose-400/90 mt-0.5">{errorMessage}</p>
+                  <p className="text-rose-300/90 mt-0.5">{errorMessage}</p>
                 </div>
               </div>
             )}
@@ -323,7 +318,7 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
             <button
               onClick={activeSubTab === 'create' ? handleCreate : handleEdit}
               disabled={isLoading || !prompt.trim() || (activeSubTab === 'edit' && !selectedSourceImage)}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all shadow-md shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="glass-btn-primary w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -335,8 +330,8 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                   <Sparkles className="w-4 h-4" />
                   <span>
                     {activeSubTab === 'create'
-                      ? 'Create Image with gemini-nano-banana-2.1'
-                      : 'Apply Edits with gemini-nano-banana-2.1'}
+                      ? 'Create Scene'
+                      : 'Apply Scene Edits'}
                   </span>
                 </>
               )}
@@ -345,43 +340,43 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
 
           {/* Result & Showcase Column (7 cols) */}
           <div className="lg:col-span-7 space-y-5">
-            {/* Active Preview Box */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 min-h-[440px] flex flex-col justify-between">
+            <div className="glass-card rounded-2xl p-5 min-h-[460px] flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-semibold text-slate-200 tracking-wide">
                       Generated Scene
                     </span>
                     {activeResult && (
-                      <span className="text-xs text-slate-500 font-mono">
-                        {activeResult.model} · {activeResult.aspectRatio}
-                      </span>
+                      <>
+                        <span className="text-slate-500" aria-hidden="true">·</span>
+                        <span className="text-xs text-slate-400 font-mono">
+                          {activeResult.model} · {activeResult.aspectRatio}
+                        </span>
+                      </>
                     )}
                   </div>
                   {activeResult && (
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={activeResult.url}
-                        download={`gemini-nano-${Date.now()}.png`}
-                        className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        Download
-                      </a>
-                    </div>
+                    <a
+                      href={activeResult.url}
+                      download={`gemini-nano-${Date.now()}.png`}
+                      className="text-xs text-blue-300 hover:text-blue-200 flex items-center gap-1.5 transition-colors font-medium"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download
+                    </a>
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-center min-h-[340px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative">
+                <div className="mt-4 flex items-center justify-center min-h-[360px] bg-[#070a11] rounded-xl overflow-hidden border border-white/[0.08] relative">
                   {isLoading ? (
                     <div className="flex flex-col items-center justify-center p-8 text-center space-y-3">
                       <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
                       <div>
-                        <p className="text-sm font-semibold text-slate-200">
+                        <p className="text-sm font-semibold text-slate-100">
                           Synthesizing Scene...
                         </p>
-                        <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                        <p className="text-xs text-slate-400 mt-1 max-w-sm">
                           Model gemini-nano-banana-2.1 is generating pixel diffusion based on your prompt.
                         </p>
                       </div>
@@ -394,38 +389,37 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center p-8 text-center space-y-2 text-slate-600">
-                      <Wand2 className="w-10 h-10 stroke-[1.2]" />
-                      <p className="text-sm font-medium text-slate-400">
+                    <div className="flex flex-col items-center justify-center p-8 text-center space-y-2 text-slate-500">
+                      <Wand2 className="w-10 h-10 stroke-[1.2] text-slate-400" />
+                      <p className="text-sm font-medium text-slate-300">
                         No AI scene generated yet
                       </p>
-                      <p className="text-xs text-slate-600 max-w-xs">
-                        Enter a prompt on the left and click Generate to run gemini-nano-banana-2.1
+                      <p className="text-xs text-slate-500 max-w-xs">
+                        Enter a prompt on the left and click Create Scene to synthesize a backdrop.
                       </p>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Action buttons on active generated scene */}
               {activeResult && (
-                <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-4 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-400 italic truncate max-w-md">
                     &ldquo;{activeResult.prompt}&rdquo;
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSetCustomMockup(activeResult.url, 'AI Backdrop')}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition-colors flex items-center gap-1.5"
+                      className="glass-btn-secondary px-3 py-1.5 rounded-xl text-xs text-slate-100 font-medium flex items-center gap-1.5"
                     >
                       <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
                       Use as Mockup Backdrop
                     </button>
                     <button
                       onClick={() => onSetLogo(activeResult.url, 'AI Logo')}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs text-blue-300 font-medium transition-colors flex items-center gap-1.5"
+                      className="glass-active px-3 py-1.5 rounded-xl text-xs text-white font-medium transition-all flex items-center gap-1.5 hover:brightness-110"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                       Use as Logo
                     </button>
                   </div>
@@ -433,21 +427,20 @@ export const AiNanoStudio: React.FC<AiNanoStudioProps> = ({
               )}
             </div>
 
-            {/* History Gallery */}
             {history.length > 0 && (
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-3">
+              <div className="glass-card rounded-2xl p-4">
+                <span className="text-xs font-semibold text-slate-300 tracking-wide block mb-3">
                   Session Generation History ({history.length})
                 </span>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
                   {history.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => setActiveResult(item)}
-                      className={`aspect-square rounded-lg overflow-hidden border transition-all relative group ${
+                      className={`aspect-square rounded-xl overflow-hidden border transition-all relative group ${
                         activeResult?.id === item.id
-                          ? 'border-blue-500 ring-2 ring-blue-500/50'
-                          : 'border-slate-800 hover:border-slate-700'
+                          ? 'border-blue-400 ring-2 ring-blue-500/40'
+                          : 'border-white/[0.1] hover:border-white/[0.25]'
                       }`}
                     >
                       <img

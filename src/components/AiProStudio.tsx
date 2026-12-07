@@ -6,9 +6,6 @@ import {
   Image as ImageIcon,
   Check,
   AlertCircle,
-  Sliders,
-  Layers,
-  ArrowRight,
   Maximize2,
 } from 'lucide-react';
 import { GeneratedAiImage, ExportResolution } from '../types/mockup';
@@ -23,7 +20,6 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
   onSetLogo,
 }) => {
   const [prompt, setPrompt] = useState('');
-  // Prominent image size affordance: 1K, 2K, 4K as required by prompt!
   const [imageSize, setImageSize] = useState<ExportResolution>('2K');
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '4:3' | '16:9' | '3:4' | '9:16'>('1:1');
   const [isLoading, setIsLoading] = useState(false);
@@ -55,7 +51,7 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: prompt.trim(),
-          imageSize, // 1K, 2K, 4K
+          imageSize,
           aspectRatio,
         }),
       });
@@ -87,63 +83,62 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#090b0e] overflow-y-auto p-6 md:p-8">
+    <div className="flex-1 flex flex-col h-full glass-panel rounded-2xl overflow-y-auto p-5 sm:p-7">
       <div className="max-w-6xl mx-auto w-full space-y-6">
         {/* Header */}
-        <div className="pb-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pb-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800/60 font-semibold">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-xl font-bold text-white font-display">
+                High-Quality Pro Studio
+              </h2>
+              <span className="text-xs text-slate-500" aria-hidden="true">·</span>
+              <span className="text-xs font-mono text-blue-300">
                 gemini-3-pro-image-preview
               </span>
-              <h2 className="text-xl font-bold text-white font-display">
-                High-Quality Pro Studio (1K / 2K / 4K)
-              </h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
               Generate commercial-grade product photography and backgrounds at configurable 1K, 2K, and 4K sizes
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-            <span>Size:</span>
-            <span className="text-blue-400 font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
-              {imageSize}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+            <span className="text-slate-400">Target:</span>
+            <span className="text-blue-300 font-bold tabular-nums">{imageSize}</span>
           </div>
         </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Controls Column (5 cols) */}
-          <div className="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-5">
-            {/* MANDATORY AFFORDANCE: Image Size (1K, 2K, 4K) */}
-            <div className="space-y-2">
+          <div className="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
+            {/* Image Size (1K, 2K, 4K) */}
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-slate-200 tracking-wide flex items-center gap-1.5">
                   <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
                   Image Size Specification
                 </label>
-                <span className="text-[11px] text-blue-400 font-mono">1K · 2K · 4K</span>
+                <span className="text-[11px] text-blue-300 font-mono">1K · 2K · 4K</span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 {sizeOptions.map((opt) => {
                   const isSelected = imageSize === opt.id;
                   return (
                     <button
                       key={opt.id}
                       onClick={() => setImageSize(opt.id)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
+                      className={`p-3 rounded-xl text-left transition-all ${
                         isSelected
-                          ? 'bg-blue-600/20 border-blue-500 ring-1 ring-blue-500 text-white'
-                          : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'glass-active text-white'
+                          : 'glass-card glass-card-hover text-slate-200'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-bold font-mono">{opt.id}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-400" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-300" />}
                       </div>
-                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">{opt.px}</p>
+                      <p className="text-[10px] text-slate-300/80 font-mono mt-0.5 tabular-nums">{opt.px}</p>
                     </button>
                   );
                 })}
@@ -155,7 +150,7 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
             {/* Prompt input */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-slate-200 tracking-wide block">
                 Product Scene Prompt
               </label>
               <textarea
@@ -163,19 +158,19 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Describe your desired product mockup scene in photorealistic detail..."
                 rows={4}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors resize-none"
+                className="w-full glass-input rounded-xl p-3 text-sm text-slate-100 placeholder:text-slate-500 resize-none"
               />
             </div>
 
             {/* Prompt Presets */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] text-slate-400 font-medium">Commercial presets:</span>
-              <div className="flex flex-col gap-1.5">
+            <div className="space-y-2">
+              <span className="text-xs text-slate-400 font-medium block">Commercial presets</span>
+              <div className="flex flex-col gap-2">
                 {commercialPromptPresets.map((preset, i) => (
                   <button
                     key={i}
                     onClick={() => setPrompt(preset)}
-                    className="text-left text-xs text-slate-400 hover:text-slate-200 bg-slate-950/60 hover:bg-slate-950 border border-slate-800/80 rounded-lg p-2 transition-colors line-clamp-2"
+                    className="text-left text-xs text-slate-300 hover:text-white glass-card glass-card-hover rounded-xl p-2.5 line-clamp-2"
                   >
                     &ldquo;{preset}&rdquo;
                   </button>
@@ -185,18 +180,18 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
             {/* Aspect Ratio */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-slate-200 tracking-wide block">
                 Aspect Ratio
               </label>
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-5 gap-2">
                 {(['1:1', '4:3', '16:9', '3:4', '9:16'] as const).map((ratio) => (
                   <button
                     key={ratio}
                     onClick={() => setAspectRatio(ratio)}
-                    className={`py-2 rounded-lg text-xs font-mono font-medium border text-center transition-colors ${
+                    className={`py-2 rounded-xl text-xs font-mono font-medium text-center transition-all ${
                       aspectRatio === ratio
-                        ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                        ? 'glass-active text-white'
+                        : 'glass-card glass-card-hover text-slate-300'
                     }`}
                   >
                     {ratio}
@@ -207,11 +202,11 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
             {/* Error banner */}
             {errorMessage && (
-              <div className="p-3 bg-rose-950/40 border border-rose-800/60 rounded-xl flex items-start gap-2.5 text-xs text-rose-300">
+              <div className="p-3.5 bg-rose-500/15 border border-rose-400/35 rounded-xl flex items-start gap-2.5 text-xs text-rose-200 backdrop-blur-md">
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p className="font-semibold">Generation Notice</p>
-                  <p className="text-rose-400/90 mt-0.5">{errorMessage}</p>
+                  <p className="text-rose-300/90 mt-0.5">{errorMessage}</p>
                 </div>
               </div>
             )}
@@ -220,7 +215,7 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
             <button
               onClick={handleGeneratePro}
               disabled={isLoading || !prompt.trim()}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all shadow-md shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="glass-btn-primary w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -230,7 +225,7 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Generate {imageSize} Image (gemini-3-pro-image-preview)</span>
+                  <span>Generate {imageSize} Master Image</span>
                 </>
               )}
             </button>
@@ -238,24 +233,27 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
           {/* Result Column (7 cols) */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 min-h-[480px] flex flex-col justify-between">
+            <div className="glass-card rounded-2xl p-5 min-h-[480px] flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-semibold text-slate-200 tracking-wide">
                       High-Resolution Master
                     </span>
                     {activeResult && (
-                      <span className="text-xs text-slate-400 font-mono">
-                        {activeResult.size} · {activeResult.aspectRatio} · {activeResult.model}
-                      </span>
+                      <>
+                        <span className="text-slate-500" aria-hidden="true">·</span>
+                        <span className="text-xs text-slate-400 font-mono">
+                          {activeResult.size} · {activeResult.aspectRatio} · {activeResult.model}
+                        </span>
+                      </>
                     )}
                   </div>
                   {activeResult && (
                     <a
                       href={activeResult.url}
                       download={`gemini-pro-${activeResult.size?.toLowerCase()}-${Date.now()}.png`}
-                      className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                      className="text-xs text-blue-300 hover:text-blue-200 flex items-center gap-1.5 transition-colors font-medium"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Save Master File
@@ -263,16 +261,16 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-center min-h-[380px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative">
+                <div className="mt-4 flex items-center justify-center min-h-[380px] bg-[#070a11] rounded-xl overflow-hidden border border-white/[0.08] relative">
                   {isLoading ? (
                     <div className="flex flex-col items-center justify-center p-8 text-center space-y-3">
-                      <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+                      <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
                       <div>
-                        <p className="text-sm font-semibold text-slate-200">
+                        <p className="text-sm font-semibold text-slate-100">
                           Rendering at {imageSize} Resolution...
                         </p>
-                        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                          Using gemini-3-pro-image-preview with imageConfig size {imageSize} and high-fidelity texture synthesis.
+                        <p className="text-xs text-slate-400 mt-1 max-w-sm">
+                          Using gemini-3-pro-image-preview with high-fidelity texture synthesis at {imageSize}.
                         </p>
                       </div>
                     </div>
@@ -284,12 +282,12 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center p-8 text-center space-y-2 text-slate-600">
-                      <Sparkles className="w-10 h-10 stroke-[1.2]" />
-                      <p className="text-sm font-medium text-slate-400">
-                        No 1K/2K/4K Pro Image Generated Yet
+                    <div className="flex flex-col items-center justify-center p-8 text-center space-y-2 text-slate-500">
+                      <Sparkles className="w-10 h-10 stroke-[1.2] text-slate-400" />
+                      <p className="text-sm font-medium text-slate-300">
+                        No 1K / 2K / 4K Pro Image Generated Yet
                       </p>
-                      <p className="text-xs text-slate-600 max-w-xs">
+                      <p className="text-xs text-slate-500 max-w-xs">
                         Select a resolution (1K, 2K, or 4K), enter a prompt, and click Generate.
                       </p>
                     </div>
@@ -299,23 +297,23 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
               {/* Action Buttons */}
               {activeResult && (
-                <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-4 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-400 italic truncate max-w-md">
                     &ldquo;{activeResult.prompt}&rdquo;
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSetCustomMockup(activeResult.url, `AI ${activeResult.size} Mockup`)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition-colors flex items-center gap-1.5"
+                      className="glass-btn-secondary px-3 py-1.5 rounded-xl text-xs text-slate-100 font-medium flex items-center gap-1.5"
                     >
                       <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
                       Set as Mockup Backdrop
                     </button>
                     <button
                       onClick={() => onSetLogo(activeResult.url, `AI Mark ${activeResult.size}`)}
-                      className="px-3 py-1.5 rounded-lg bg-purple-950/40 hover:bg-purple-900/40 border border-purple-800/60 text-xs text-purple-300 font-medium transition-colors flex items-center gap-1.5"
+                      className="glass-active px-3 py-1.5 rounded-xl text-xs text-white font-medium transition-all flex items-center gap-1.5 hover:brightness-110"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                       Use as Logo
                     </button>
                   </div>
@@ -325,19 +323,19 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
 
             {/* Pro Generation History */}
             {history.length > 0 && (
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-3">
+              <div className="glass-card rounded-2xl p-4">
+                <span className="text-xs font-semibold text-slate-300 tracking-wide block mb-3">
                   Pro Render History ({history.length})
                 </span>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
                   {history.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => setActiveResult(item)}
-                      className={`aspect-square rounded-lg overflow-hidden border transition-all relative group ${
+                      className={`aspect-square rounded-xl overflow-hidden border transition-all relative group ${
                         activeResult?.id === item.id
-                          ? 'border-purple-500 ring-2 ring-purple-500/50'
-                          : 'border-slate-800 hover:border-slate-700'
+                          ? 'border-blue-400 ring-2 ring-blue-500/40'
+                          : 'border-white/[0.1] hover:border-white/[0.25]'
                       }`}
                     >
                       <img
@@ -346,7 +344,7 @@ export const AiProStudio: React.FC<AiProStudioProps> = ({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                         referrerPolicy="no-referrer"
                       />
-                      <span className="absolute bottom-1 right-1 bg-black/80 px-1 py-0.5 rounded text-[9px] font-mono text-purple-300">
+                      <span className="absolute bottom-1 right-1 glass-nav px-1.5 py-0.5 rounded text-[9px] font-mono text-blue-200">
                         {item.size}
                       </span>
                     </button>

@@ -25,8 +25,7 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
   // The base un-adjusted source logo
   const baseLogo = rawLogo !== undefined ? rawLogo : currentLogo;
 
-  // Whenever the base source logo changes (e.g. user selected another sample or uploaded a file),
-  // reset adjustment toggles to clean defaults.
+  // Whenever the base source logo changes, reset adjustment toggles to clean defaults.
   useEffect(() => {
     setRemoveBgMode('none');
     setInvertColors(false);
@@ -83,7 +82,6 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
     setRemoveBgMode(targetBg);
     setInvertColors(targetInvert);
 
-    // If both adjustments are deactivated, instantly restore pristine base logo
     if (targetBg === 'none' && !targetInvert) {
       onSelectLogo(baseLogo, logoName, false);
       return;
@@ -95,7 +93,6 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
         removeBg: targetBg,
         invert: targetInvert,
       });
-      // Mark as adjustment so baseLogo / rawLogo is retained
       onSelectLogo(processed, logoName, true);
     } catch (err) {
       console.error('Failed to process logo adjustments:', err);
@@ -113,10 +110,16 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
 
   const hasActiveAdjustments = removeBgMode !== 'none' || invertColors;
 
+  const activeEffectsSummary = [
+    removeBgMode === 'white' ? 'White BG Cutout' : null,
+    removeBgMode === 'black' ? 'Dark BG Cutout' : null,
+    invertColors ? 'Colors Inverted' : null,
+  ].filter(Boolean);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-slate-200 tracking-wide">
           Brand Logo
         </span>
         {currentLogo && (
@@ -132,16 +135,24 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
 
       {/* Main Upload Dropzone */}
       <div
+        role="button"
+        tabIndex={0}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative border-2 border-dashed rounded-xl p-4 transition-all cursor-pointer text-center group ${
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        className={`relative rounded-2xl p-3.5 transition-all cursor-pointer text-center group border ${
           isDragging
-            ? 'border-blue-500 bg-blue-500/10'
+            ? 'glass-active border-dashed border-blue-400'
             : currentLogo
-            ? 'border-slate-700 bg-slate-900/60 hover:border-slate-600'
-            : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+            ? 'glass-card glass-card-hover'
+            : 'border-dashed border-white/[0.14] bg-white/[0.025] hover:bg-white/[0.05] hover:border-white/[0.24]'
         }`}
       >
         <input
@@ -153,8 +164,8 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
         />
 
         {currentLogo ? (
-          <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-lg bg-transparency-grid border border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="flex items-center gap-3.5">
+            <div className="w-14 h-14 rounded-xl bg-transparency-grid border border-white/[0.12] p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
               <img
                 src={currentLogo}
                 alt={logoName}
@@ -163,25 +174,25 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
               />
             </div>
             <div className="text-left flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-200 truncate">{logoName}</p>
-              <p className="text-xs text-slate-400 mt-0.5">Click or drag to replace image</p>
-              <div className="flex items-center gap-2 mt-1.5 text-xs text-slate-500">
+              <p className="text-sm font-semibold text-white truncate">{logoName}</p>
+              <p className="text-xs text-slate-300/80 mt-0.5">Click or drag to replace image</p>
+              <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-400">
                 <span>PNG / SVG / JPG</span>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <span>Alpha supported</span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="py-3 flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+          <div className="py-4 flex flex-col items-center">
+            <div className="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform shadow-[0_6px_18px_-4px_rgba(59,130,246,0.35)]">
               <Upload className="w-5 h-5" />
             </div>
-            <p className="text-sm font-medium text-slate-200">
+            <p className="text-sm font-semibold text-slate-100">
               Upload your logo
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              Drag & drop PNG, SVG, JPG, or WebP
+              Drag &amp; drop PNG, SVG, JPG, or WebP
             </p>
           </div>
         )}
@@ -189,15 +200,15 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
 
       {/* Quick Logo Adjustments (Cut White BG, Cut Dark BG, Invert Colors) */}
       {currentLogo && (
-        <div className="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3 space-y-2.5">
+        <div className="pt-2 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
+            <span className="flex items-center gap-1.5 font-medium text-slate-300">
               <SlidersHorizontal className="w-3.5 h-3.5 text-blue-400" />
               Logo Adjustments
             </span>
             <div className="flex items-center gap-2">
               {isProcessing && (
-                <span className="flex items-center gap-1 text-[11px] text-blue-400 font-medium">
+                <span className="flex items-center gap-1 text-[11px] text-blue-300 font-medium">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   Applying...
                 </span>
@@ -205,7 +216,7 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
               {hasActiveAdjustments && !isProcessing && (
                 <button
                   onClick={handleResetAdjustments}
-                  className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-slate-800"
+                  className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 transition-colors px-2 py-0.5 rounded-lg hover:bg-white/[0.08]"
                   title="Reset adjustments back to original source image"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -226,15 +237,15 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
                 applyAdjustments(nextBg, invertColors);
               }}
               title="Remove solid white or light background box to make it transparent"
-              className={`p-2 rounded-lg text-left transition-all border flex flex-col justify-between ${
+              className={`p-2.5 rounded-xl text-left transition-all flex flex-col justify-between ${
                 removeBgMode === 'white'
-                  ? 'bg-blue-600/20 border-blue-500 text-blue-300 ring-1 ring-blue-500/30 font-semibold shadow-xs'
-                  : 'bg-slate-800/60 border-slate-700/60 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
+                  ? 'glass-active text-white font-semibold'
+                  : 'glass-card glass-card-hover text-slate-200'
               } ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
             >
-              <div className="flex items-center justify-between w-full">
-                <span className="text-[11px] font-medium truncate">Cut White BG</span>
-                {removeBgMode === 'white' && <Check className="w-3 h-3 text-blue-400 shrink-0" />}
+              <div className="flex items-center justify-between w-full gap-1">
+                <span className="text-[11px] font-semibold truncate">Cut White BG</span>
+                {removeBgMode === 'white' && <Check className="w-3 h-3 text-blue-300 shrink-0" />}
               </div>
               <span className="text-[10px] text-slate-400 font-normal mt-0.5">Alpha cutout</span>
             </button>
@@ -249,15 +260,15 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
                 applyAdjustments(nextBg, invertColors);
               }}
               title="Remove solid black or dark background box to make it transparent"
-              className={`p-2 rounded-lg text-left transition-all border flex flex-col justify-between ${
+              className={`p-2.5 rounded-xl text-left transition-all flex flex-col justify-between ${
                 removeBgMode === 'black'
-                  ? 'bg-blue-600/20 border-blue-500 text-blue-300 ring-1 ring-blue-500/30 font-semibold shadow-xs'
-                  : 'bg-slate-800/60 border-slate-700/60 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
-              }`}
+                  ? 'glass-active text-white font-semibold'
+                  : 'glass-card glass-card-hover text-slate-200'
+              } ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
             >
-              <div className="flex items-center justify-between w-full">
-                <span className="text-[11px] font-medium truncate">Cut Dark BG</span>
-                {removeBgMode === 'black' && <Check className="w-3 h-3 text-blue-400 shrink-0" />}
+              <div className="flex items-center justify-between w-full gap-1">
+                <span className="text-[11px] font-semibold truncate">Cut Dark BG</span>
+                {removeBgMode === 'black' && <Check className="w-3 h-3 text-blue-300 shrink-0" />}
               </div>
               <span className="text-[10px] text-slate-400 font-normal mt-0.5">Black cutout</span>
             </button>
@@ -272,71 +283,61 @@ export const LogoUploader: React.FC<LogoUploaderProps> = ({
                 applyAdjustments(removeBgMode, nextInvert);
               }}
               title="Invert logo colors (e.g. turn black ink to white ink for dark garments)"
-              className={`p-2 rounded-lg text-left transition-all border flex flex-col justify-between ${
+              className={`p-2.5 rounded-xl text-left transition-all flex flex-col justify-between ${
                 invertColors
-                  ? 'bg-blue-600/20 border-blue-500 text-blue-300 ring-1 ring-blue-500/30 font-semibold shadow-xs'
-                  : 'bg-slate-800/60 border-slate-700/60 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
-              }`}
+                  ? 'glass-active text-white font-semibold'
+                  : 'glass-card glass-card-hover text-slate-200'
+              } ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
             >
-              <div className="flex items-center justify-between w-full">
-                <span className="text-[11px] font-medium truncate">Invert Colors</span>
-                {invertColors && <Check className="w-3 h-3 text-blue-400 shrink-0" />}
+              <div className="flex items-center justify-between w-full gap-1">
+                <span className="text-[11px] font-semibold truncate">Invert Colors</span>
+                {invertColors && <Check className="w-3 h-3 text-blue-300 shrink-0" />}
               </div>
               <span className="text-[10px] text-slate-400 font-normal mt-0.5">Dark ↔ Light</span>
             </button>
           </div>
 
-          {/* Active adjustments badges */}
-          {hasActiveAdjustments && (
-            <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-              {removeBgMode === 'white' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-950/70 border border-blue-700/50 text-blue-300 flex items-center gap-1">
-                  <Check className="w-2.5 h-2.5" /> White BG Cutout
-                </span>
-              )}
-              {removeBgMode === 'black' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-950/70 border border-blue-700/50 text-blue-300 flex items-center gap-1">
-                  <Check className="w-2.5 h-2.5" /> Dark BG Cutout
-                </span>
-              )}
-              {invertColors && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-950/70 border border-purple-700/50 text-purple-300 flex items-center gap-1">
-                  <Check className="w-2.5 h-2.5" /> Colors Inverted
-                </span>
-              )}
+          {/* Unboxed clean active adjustment summary */}
+          {activeEffectsSummary.length > 0 && (
+            <div className="flex items-center gap-1.5 text-[11px] text-blue-300/90 pt-0.5">
+              <Check className="w-3 h-3 text-blue-400 shrink-0" />
+              <span>Active: {activeEffectsSummary.join(' · ')}</span>
             </div>
           )}
         </div>
       )}
 
       {/* Preset Sample Logos */}
-      <div>
+      <div className="pt-1">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-slate-400 font-medium">Or try sample marks</span>
+          <span className="text-xs text-slate-400 font-medium">Sample marks</span>
         </div>
         <div className="grid grid-cols-5 gap-2">
-          {SAMPLE_LOGOS.map((sample) => (
-            <button
-              key={sample.id}
-              onClick={() => onSelectLogo(sample.src, sample.name, false)}
-              title={sample.name}
-              className={`h-14 rounded-lg border p-1 bg-slate-900/80 hover:bg-slate-800 transition-all flex flex-col items-center justify-center group ${
-                baseLogo === sample.src
-                  ? 'border-blue-500 ring-1 ring-blue-500'
-                  : 'border-slate-800 hover:border-slate-700'
-              }`}
-            >
-              <img
-                src={sample.src}
-                alt={sample.name}
-                className="max-h-7 max-w-full object-contain filter group-hover:scale-105 transition-transform"
-                referrerPolicy="no-referrer"
-              />
-              <span className="text-[9px] text-slate-400 truncate w-full text-center mt-1 px-0.5">
-                {sample.name.split(' ')[0]}
-              </span>
-            </button>
-          ))}
+          {SAMPLE_LOGOS.map((sample) => {
+            const isSelected = baseLogo === sample.src;
+            return (
+              <button
+                key={sample.id}
+                onClick={() => onSelectLogo(sample.src, sample.name, false)}
+                title={sample.name}
+                className={`h-14 rounded-xl p-1.5 transition-all flex flex-col items-center justify-center group ${
+                  isSelected
+                    ? 'glass-active text-white'
+                    : 'glass-card glass-card-hover text-slate-300'
+                }`}
+              >
+                <img
+                  src={sample.src}
+                  alt={sample.name}
+                  className="max-h-6 max-w-full object-contain group-hover:scale-105 transition-transform"
+                  referrerPolicy="no-referrer"
+                />
+                <span className="text-[10px] text-slate-300 truncate w-full text-center mt-1 px-0.5">
+                  {sample.name.split(' ')[0]}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

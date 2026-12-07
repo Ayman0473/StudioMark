@@ -47,7 +47,6 @@ export const PresetThumbnail: React.FC<PresetThumbnailProps> = ({
           filterIntensity: preset.filterIntensity !== undefined ? preset.filterIntensity : 100,
         };
 
-        // Render low-resolution 120x120 preview thumbnail
         await renderMockupToCanvas(
           canvasRef.current,
           mockup,
@@ -88,7 +87,7 @@ export const PresetThumbnail: React.FC<PresetThumbnailProps> = ({
   ]);
 
   return (
-    <div className={`relative overflow-hidden bg-slate-950 flex items-center justify-center ${className}`}>
+    <div className={`relative overflow-hidden bg-[#080b12] flex items-center justify-center ${className}`}>
       <canvas
         ref={canvasRef}
         width={120}

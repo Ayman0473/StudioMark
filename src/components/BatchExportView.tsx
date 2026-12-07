@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Loader2, Check, Sparkles, ExternalLink, RefreshCw } from 'lucide-react';
+import { Download, Loader2, ExternalLink, RefreshCw } from 'lucide-react';
 import { MockupProduct, PlacementConfig, ExportResolution } from '../types/mockup';
 import { MOCKUP_PRODUCTS } from '../data/mockups';
 import { exportHighResolution, downloadDataUrl } from '../utils/canvasRenderer';
@@ -24,7 +24,6 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
   const [isExportingAll, setIsExportingAll] = useState(false);
   const [exportStatus, setExportStatus] = useState<string>('');
 
-  // Render low-overhead preview thumbnails for all products
   useEffect(() => {
     let isCancelled = false;
 
@@ -55,7 +54,7 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [currentLogo, config]);
+  }, [currentLogo, config, availableProducts]);
 
   const handleDownloadSingle = async (prod: MockupProduct) => {
     setLoadingMap((prev) => ({ ...prev, [prod.id]: true }));
@@ -104,10 +103,10 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#090b0e] overflow-y-auto p-6 md:p-8">
+    <div className="flex-1 flex flex-col h-full glass-panel rounded-2xl overflow-y-auto p-5 sm:p-7">
       <div className="max-w-6xl mx-auto w-full space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
           <div>
             <h2 className="text-xl font-bold text-white font-display">Batch Product Showcase</h2>
             <p className="text-xs text-slate-400 mt-1">
@@ -115,17 +114,17 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             {/* Resolution Selector */}
-            <div className="flex items-center p-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono">
+            <div className="flex items-center p-1 glass-segmented rounded-xl text-xs font-mono">
               {(['1K', '2K', '4K'] as ExportResolution[]).map((res) => (
                 <button
                   key={res}
                   onClick={() => setResolution(res)}
-                  className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                     resolution === res
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-blue-500 text-white shadow-[0_2px_10px_rgba(59,130,246,0.45)]'
+                      : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {res}
@@ -137,7 +136,7 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
             <button
               onClick={handleDownloadAll}
               disabled={isExportingAll}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors shadow-sm shadow-blue-500/20 disabled:opacity-50"
+              className="glass-btn-primary flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white rounded-xl disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {isExportingAll ? (
                 <>
@@ -163,16 +162,16 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
             return (
               <div
                 key={prod.id}
-                className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-slate-700 transition-colors"
+                className="glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between group"
               >
-                <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-semibold text-slate-200">{prod.name}</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">{prod.description}</p>
+                <div className="p-4 border-b border-white/[0.08] bg-white/[0.02] flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-white truncate">{prod.name}</h4>
+                    <p className="text-xs text-slate-400 mt-0.5 truncate">{prod.description}</p>
                   </div>
                   <button
                     onClick={() => onSelectMockup(prod)}
-                    className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                    className="glass-btn-secondary px-2.5 py-1.5 rounded-xl text-xs text-blue-300 hover:text-white flex items-center gap-1 shrink-0"
                   >
                     <span>Edit</span>
                     <ExternalLink className="w-3 h-3" />
@@ -180,29 +179,29 @@ export const BatchExportView: React.FC<BatchExportViewProps> = ({
                 </div>
 
                 {/* Mockup Preview Area */}
-                <div className="relative aspect-square bg-slate-950 flex items-center justify-center p-4 overflow-hidden">
+                <div className="relative aspect-square bg-[#080b12] flex items-center justify-center p-4 overflow-hidden">
                   <img
                     src={previewUrl}
                     alt={prod.name}
-                    className="max-h-full max-w-full object-contain rounded-lg"
+                    className="max-h-full max-w-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
                     referrerPolicy="no-referrer"
                   />
                   {!previews[prod.id] && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-xs">
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-xs">
                       <RefreshCw className="w-6 h-6 animate-spin text-blue-400" />
                     </div>
                   )}
                 </div>
 
                 {/* Footer with Single Download */}
-                <div className="p-4 bg-slate-950/60 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="text-xs text-slate-500 font-mono">
+                <div className="p-4 bg-white/[0.02] border-t border-white/[0.07] flex items-center justify-between">
+                  <span className="text-xs text-slate-400 font-mono tabular-nums">
                     {resolution} · PNG Lossless
                   </span>
                   <button
                     onClick={() => handleDownloadSingle(prod)}
                     disabled={isLoading}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition-colors disabled:opacity-50"
+                    className="glass-btn-secondary flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-slate-100 font-medium disabled:opacity-50"
                   >
                     {isLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

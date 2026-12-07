@@ -140,8 +140,41 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#0a0c10] text-slate-100 font-sans">
-      {/* Strict Top Bar Contract Header */}
+    <div className="relative flex flex-col min-h-screen md:h-screen w-screen md:overflow-hidden bg-[#06080f] text-slate-100 font-sans">
+      {/* Atmospheric Ambient Background Layer */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        {/* Deep obsidian radial base */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 65% at 50% 0%, rgba(30, 58, 138, 0.22) 0%, rgba(15, 23, 42, 0.35) 45%, rgba(6, 8, 15, 1) 100%)',
+          }}
+        />
+        {/* Ambient blurred gradient orbs for glass refraction */}
+        <div
+          className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] opacity-40"
+          style={{
+            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.42) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute top-[38%] right-[-8%] w-[560px] h-[560px] rounded-full blur-[140px] opacity-30"
+          style={{
+            background: 'radial-gradient(circle, rgba(37, 99, 235, 0.36) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute -bottom-36 left-[28%] w-[480px] h-[480px] rounded-full blur-[130px] opacity-25"
+          style={{
+            background: 'radial-gradient(circle, rgba(96, 165, 250, 0.25) 0%, transparent 70%)',
+          }}
+        />
+        {/* Subtle physical frost grain */}
+        <div className="absolute inset-0 bg-noise-overlay opacity-[0.025]" />
+      </div>
+
+      {/* Floating Glass Top Navigation */}
       <TopBar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -149,34 +182,34 @@ export default function App() {
       />
 
       {/* Main Workspace Body */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="relative z-10 flex-1 flex md:overflow-hidden p-3 sm:p-4 gap-3 sm:gap-4">
         {activeTab === 'mockups' && (
-          <div className="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
-            {/* Left Configuration Sidebar */}
-            <aside className="w-full md:w-96 lg:w-[420px] bg-slate-950 border-r border-slate-800/80 flex flex-col h-full shrink-0 z-10">
+          <div className="flex-1 flex flex-col md:flex-row gap-3 sm:gap-4 md:h-full md:overflow-hidden">
+            {/* Left Floating Glass Configuration Sidebar */}
+            <aside className="w-full md:w-[370px] lg:w-[410px] glass-panel rounded-2xl flex flex-col md:h-full shrink-0 overflow-hidden">
               {/* Product Selector Bar */}
-              <div className="p-4 border-b border-slate-800/80 bg-slate-900/30">
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2.5">
+              <div className="p-4 border-b border-white/[0.08] bg-white/[0.02]">
+                <span className="text-xs font-semibold text-slate-300 tracking-wide block mb-3">
                   Select Product Surface
                 </span>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {products.map((prod) => {
                     const isSelected = currentMockup.id === prod.id;
                     return (
                       <button
                         key={prod.id}
                         onClick={() => handleSelectMockup(prod)}
-                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                        className={`flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
                           isSelected
-                            ? 'bg-blue-600/15 border-blue-500 text-white shadow-sm'
-                            : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                            ? 'glass-active text-white'
+                            : 'glass-card glass-card-hover text-slate-300 hover:text-white'
                         }`}
                       >
                         <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.45)]'
+                              : 'bg-white/[0.06] text-slate-300 border border-white/[0.07]'
                           }`}
                         >
                           {getProductIcon(prod.id)}
@@ -185,7 +218,7 @@ export default function App() {
                           <p className="text-xs font-semibold truncate leading-tight">
                             {prod.name.split(' ')[0]} {prod.name.split(' ')[1] || ''}
                           </p>
-                          <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                          <p className="text-[11px] text-slate-400 truncate mt-0.5">
                             {prod.category}
                           </p>
                         </div>
@@ -223,8 +256,8 @@ export default function App() {
               </div>
             </aside>
 
-            {/* Central Interactive Mockup Canvas */}
-            <main className="flex-1 flex flex-col h-full overflow-hidden bg-slate-950">
+            {/* Central Interactive Glass Mockup Canvas */}
+            <main className="flex-1 flex flex-col min-h-[540px] md:min-h-0 md:h-full overflow-hidden glass-panel rounded-2xl">
               <MockupCanvas
                 mockup={currentMockup}
                 allProducts={products}
@@ -245,7 +278,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Feature 1: AI Scene & Mockup Studio using gemini-nano-banana-2.1 */}
+        {/* Feature 1: AI Scene & Mockup Studio */}
         {activeTab === 'ai-nano' && (
           <AiNanoStudio
             currentMockup={currentMockup}
@@ -256,7 +289,7 @@ export default function App() {
           />
         )}
 
-        {/* Feature 2: High-Quality Pro Generation using gemini-3-pro-image-preview with 1K, 2K, 4K size affordance */}
+        {/* Feature 2: High-Quality Pro Generation */}
         {activeTab === 'ai-pro' && (
           <AiProStudio
             onSetCustomMockup={handleSetCustomMockup}
